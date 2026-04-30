@@ -42,6 +42,7 @@ public abstract class AbstractTableRepositoryInvocationHandler<T> implements Cfg
         reload();
     }
 
+    @Override
     public abstract void reload();
 
     private <T> Class<T> getCfgBeanType(Class<?> clazz) {
