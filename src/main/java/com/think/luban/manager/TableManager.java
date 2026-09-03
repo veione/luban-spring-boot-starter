@@ -1,21 +1,26 @@
 package com.think.luban.manager;
 
+import com.think.luban.Reloadable;
 import com.think.luban.TableDefinition;
 import com.think.luban.loader.ITableLoader;
 import com.think.luban.repository.CfgRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.Serializable;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
 public final class TableManager {
-    private static final Map<Class<?>, CfgRepository<?, ?>> tableMap = new HashMap<>(64);
-    private static final Map<String, Class<?>> tableNameMap = new HashMap<>(64);
+    private static final Logger log = LoggerFactory.getLogger(TableManager.class);
+    private static final Map<Class<?>, CfgRepository<?, ?>> tableMap = new ConcurrentHashMap<>(64);
+    private static final Map<String, Class<?>> tableNameMap = new ConcurrentHashMap<>(64);
     private final ITableLoader loader;
+    private volatile boolean loaded = false;
 
     public TableManager(ITableLoader loader) {
         this.loader = loader;
@@ -25,6 +30,7 @@ public final class TableManager {
         Class<?> clazz = definition.getClazz();
         tableMap.put(clazz, repository);
         tableNameMap.put(definition.getTableFileName(), clazz);
+        loaded = false;
     }
 
     public ITableLoader getLoader() {
@@ -37,6 +43,35 @@ public final class TableManager {
 
     public static <T, ID extends Serializable, R extends CfgRepository<T, ID>> R getRepository(Class<T> clazz) {
         return (R) tableMap.get(clazz);
+    }
+
+    public int getCount() {
+        return tableMap.size();
+    }
+
+    /**
+     * 确保所有已注册的配置表数据已加载。
+     * <p>
+     * 遍历所有注册的 Repository，对未加载的表执行 reload。
+     * 已加载的表不会重复加载（幂等）。
+     */
+    public void ensureAllLoaded() {
+        if (loaded) {
+            return;
+        }
+        for (Map.Entry<Class<?>, CfgRepository<?, ?>> entry : tableMap.entrySet()) {
+            CfgRepository<?, ?> repo = entry.getValue();
+            if (repo instanceof Reloadable reloadable && repo.len() == 0) {
+                try {
+                    reloadable.reload();
+                    log.debug("Table [{}] loaded, size={}", entry.getKey().getSimpleName(), repo.len());
+                } catch (Exception e) {
+                    log.error("Table [{}] load failed", entry.getKey().getSimpleName(), e);
+                }
+            }
+        }
+        loaded = true;
+        log.info("All {} tables ensured loaded.", tableMap.size());
     }
 
     public <T> Optional<T> findById(Class<T> clazz, Predicate<T> predicate) {

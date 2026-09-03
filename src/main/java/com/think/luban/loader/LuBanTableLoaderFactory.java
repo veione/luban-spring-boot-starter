@@ -1,12 +1,8 @@
 package com.think.luban.loader;
 
 import com.think.luban.LuBanTableProperties;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 /**
@@ -15,21 +11,12 @@ import java.util.Map;
  * @author veione
  * @version 1.0
  */
-public class LuBanTableLoaderFactory implements InitializingBean, ApplicationContextAware {
-    private final Map<LuBanTableProperties.TableType, ITableLoader> loaderMap = new HashMap<>(4);
-    private ApplicationContext applicationContext;
+public class LuBanTableLoaderFactory {
+    private final Map<LuBanTableProperties.TableType, ITableLoader> loaderMap = new EnumMap<>(LuBanTableProperties.TableType.class);
 
-    @Override
-    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        this.applicationContext = applicationContext;
-    }
-
-    @Override
-    public void afterPropertiesSet() {
-        Map<String, ITableLoader> beans = applicationContext.getBeansOfType(ITableLoader.class);
-        for (ITableLoader loader : beans.values()) {
-            loaderMap.put(loader.getLoaderType(), loader);
-        }
+    public LuBanTableLoaderFactory() {
+        loaderMap.put(LuBanTableProperties.TableType.JSON, new JsonTableLoader());
+        loaderMap.put(LuBanTableProperties.TableType.BYTE, new ByteTableLoader());
     }
 
     public ITableLoader getTableLoader(LuBanTableProperties.TableType type) {

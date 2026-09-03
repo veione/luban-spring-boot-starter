@@ -13,6 +13,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,7 @@ public abstract class AbstractTableRepositoryInvocationHandler<T> implements Cfg
     protected final TableManager tableManager;
     protected final Class<T> clazz;
     protected final Class<T> tableClazz;
-    protected final Map<Serializable, T> items = new HashMap<>(64);
+    protected volatile Map<Serializable, T> items = Collections.emptyMap();
     protected final TableDefinition definition;
     protected final LuBanTableProperties tableProperties;
 
@@ -115,6 +116,10 @@ public abstract class AbstractTableRepositoryInvocationHandler<T> implements Cfg
         }
         // 其它走本地代理
         return method.invoke(this, args);
+    }
+
+    protected void replaceItems(Map<Serializable, T> newItems) {
+        this.items = Collections.unmodifiableMap(newItems);
     }
 }
 

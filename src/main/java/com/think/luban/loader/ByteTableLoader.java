@@ -5,9 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import luban.ByteBuf;
 import org.apache.commons.io.IOUtils;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Component;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -18,12 +16,11 @@ import java.io.InputStream;
  * @version 1.0
  */
 @Slf4j
-@Component
 public class ByteTableLoader extends AbstractTableLoader {
 
     @Override
     public ByteBuf load(String file) throws IOException {
-        String fileName = String.format("%s%s%s.bytes", path, File.separator, file);
+        String fileName = String.format("%s/%s.bytes", path, file);
         Resource resource = resourceLoader.getResource(fileName);
         if (resource.exists()) {
             try (InputStream inputStream = resource.getInputStream()) {

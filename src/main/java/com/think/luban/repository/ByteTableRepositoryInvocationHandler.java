@@ -6,6 +6,8 @@ import org.springframework.context.ApplicationContext;
 
 import java.io.Serializable;
 import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Default table repository proxy handler.
@@ -21,8 +23,6 @@ public class ByteTableRepositoryInvocationHandler<T> extends AbstractTableReposi
 
     @Override
     public synchronized void reload() {
-        // 先清理之前的资源
-        items.clear();
         ITableLoader loader = tableManager.getLoader();
         String tableFileName = definition.getTableFileName();
 
@@ -30,16 +30,18 @@ public class ByteTableRepositoryInvocationHandler<T> extends AbstractTableReposi
             ByteBuf buf = (ByteBuf) loader.load(tableFileName);
             Method method = tableClazz.getMethod("deserialize", ByteBuf.class);
 
+            Map<Serializable, T> newItems = new HashMap<>(64);
             for (int n = buf.readSize(); n > 0; --n) {
                 Object item = method.invoke(null, buf);
                 Serializable id = definition.getIdValue(item);
-                if (items.containsKey(id)) {
+                if (newItems.containsKey(id)) {
                     throw new IllegalArgumentException(String.format("Table %s id %s duplicated", tableFileName, id));
                 }
-                items.put(id, (T) item);
+                newItems.put(id, (T) item);
             }
+            replaceItems(newItems);
         } catch (Exception e) {
-            logger.error("配置表读取失败 {} :(", tableFileName, e);
+            logger.error("配置表读取失败 {} :(, 保留旧数据", tableFileName, e);
         }
     }
 }

@@ -6,7 +6,6 @@ import com.think.luban.LuBanTableProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.IOException;
@@ -20,12 +19,11 @@ import java.nio.charset.StandardCharsets;
  * @version 1.0
  */
 @Slf4j
-@Component
 public class JsonTableLoader extends AbstractTableLoader {
 
     @Override
     public JsonElement load(String file) throws IOException {
-        String fileName = String.format("%s%s%s.json", path, File.separator, file);
+        String fileName = String.format("%s/%s.json", path, file);
         Resource resource = resourceLoader.getResource(fileName);
         if (resource.exists()) {
             try (InputStream inputStream = resource.getInputStream()) {
