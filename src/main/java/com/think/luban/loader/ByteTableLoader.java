@@ -21,14 +21,14 @@ public class ByteTableLoader extends AbstractTableLoader {
     @Override
     public ByteBuf load(String file) throws IOException {
         String fileName = String.format("%s/%s.bytes", path, file);
-        Resource resource = resourceLoader.getResource(fileName);
+        Resource resource = resolveResource(fileName);
         if (resource.exists()) {
             try (InputStream inputStream = resource.getInputStream()) {
                 byte[] data = IOUtils.toByteArray(inputStream);
                 return new ByteBuf(data);
             }
         }
-        throw new IOException("Table file " + file + " not found");
+        throw new IOException("Table file not found, location=[" + fileName + "], resolved=[" + resource.getDescription() + "]");
     }
 
     @Override

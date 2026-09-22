@@ -33,9 +33,11 @@ public class LubanTableAutoConfiguration {
     }
 
     @Bean
-    public TableManager tables(LuBanTableLoaderFactory loaderFactory) {
+    public TableManager tables(LuBanTableLoaderFactory loaderFactory, ResourceLoader resourceLoader) {
         ITableLoader tableLoader = loaderFactory.getTableLoader(properties.getType());
         tableLoader.setPath(properties.getPath());
+        // 使用 Spring 容器的 ResourceLoader，保证在 fat-jar / 非主线程下能正确解析 classpath: 资源
+        tableLoader.setResourceLoader(resourceLoader);
         return new TableManager(tableLoader);
     }
 
