@@ -28,7 +28,8 @@ public class ByteTableLoader extends AbstractTableLoader {
                 return new ByteBuf(data);
             }
         }
-        throw new IOException("Table file not found, location=[" + fileName + "], resolved=[" + resource.getDescription() + "]");
+        log.warn("Table file not found, location=[{}]", fileName);
+        return null;
     }
 
     @Override

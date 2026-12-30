@@ -28,6 +28,9 @@ public class ByteTableRepositoryInvocationHandler<T> extends AbstractTableReposi
 
         try {
             ByteBuf buf = (ByteBuf) loader.load(tableFileName);
+            if (buf == null) {
+                return;
+            }
             Method method = tableClazz.getMethod("deserialize", ByteBuf.class);
 
             Map<Serializable, T> newItems = new HashMap<>(64);

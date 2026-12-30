@@ -28,6 +28,9 @@ public class JsonTableRepositoryInvocationHandler<T> extends AbstractTableReposi
 
         try {
             JsonElement buf = (JsonElement) loader.load(tableFileName);
+            if (buf == null) {
+                return;
+            }
             Method method = tableClazz.getMethod("deserialize", JsonObject.class);
 
             Map<Serializable, T> newItems = new HashMap<>(64);
